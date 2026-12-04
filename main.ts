@@ -42,6 +42,16 @@ function checkExcuse(line: string): { chars: number; bytes: number } {
     abort(`the excuse is ${bytes} bytes; the UTF-8 cap is ${MAX_LINE_BYTES}`);
   }
 
+  // Word-count sanity check: a one-line excuse should be a real sentence,
+  // not a single word and not a rambling paragraph. Count only tokens that
+  // contain a letter, so a standalone em dash does not inflate the count.
+  const words = line
+    .split(/\s+/)
+    .filter((token) => /[A-Za-z]/.test(token)).length;
+  if (words < 5 || words > 40) {
+    abort(`the excuse has ${words} words; a one-line excuse needs 5-40`);
+  }
+
   return { chars, bytes };
 }
 
